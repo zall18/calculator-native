@@ -1,65 +1,110 @@
-import Image from "next/image";
+'use client'
+
+import { useState } from "react";
+import ButtonCalc from "./components/ButtonCalc";
+import DisplayArea from "./components/DisplayArea";
 
 export default function Home() {
+
+  let [display, setDisplay] = useState("0");
+
+  function onNumberClick(nm) {
+    let operator = ["+", "-", "/", "x", "="];
+
+    if(display[0] == "0") {
+      if(operator.includes(nm)) {
+        setDisplay("0")
+      } else {
+        setDisplay(nm);
+      }
+    } else {
+      if(operator.includes(nm) && operator.includes(display[display.length - 2]) ) {
+        let newDisplay = display.slice(0, -2) + nm + " ";
+        setDisplay(newDisplay);
+      } else {
+        if(operator.includes(nm)) {
+          setDisplay(display + " " + nm + " ");
+        }else {
+          setDisplay(display + nm);
+        }
+
+      }
+    }
+  }
+
+  function onEqualClick() {
+    let operator = ['-', '+', '/', 'x'];
+    if(!operator.includes(display[display.length - 2])) {  
+    let statusLevel = true;
+    let equition = display.split(" ");
+
+    
+      while(statusLevel) {
+        let indexTimes = equition.indexOf("x");
+        let indexDivided = equition.indexOf("/");
+        if(indexTimes == -1 && indexDivided == -1) {
+          statusLevel = false;
+          break;
+        }
+
+        if((indexTimes < indexDivided || indexDivided == -1) && indexTimes != -1) {
+          let indexNum1 = parseFloat(equition[indexTimes - 1]);
+          let indexNum2 = parseFloat(equition[indexTimes + 1]);
+          let timesResult = indexNum1 * indexNum2;
+          equition[indexTimes - 1] = timesResult.toString();
+          equition.splice(indexTimes, 2);
+          
+        } else {
+          let indexNum1 = parseFloat(equition[indexDivided - 1]);
+          let indexNum2 = parseFloat(equition[indexDivided + 1]);
+          let divideResult = indexNum1 / indexNum2;
+          equition[indexDivided - 1] = divideResult.toString();
+          equition.splice(indexDivided, 2);
+          
+        }
+      }
+      let total = parseFloat(equition[0]);
+      equition.splice(0, 1);
+
+      for(let i = 0; i < equition.length; i+=2) {
+        let operator = equition[i];
+        let num2 = parseFloat(equition[i + 1]);
+          if(operator == "+") {
+            total += num2;
+          } else if(operator == "-") {
+            total -= num2;
+          }
+      }
+
+      setDisplay(total.toString());
+    }
+
+    
+  }
+
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="w-auto h-auto m-3">
+      <DisplayArea display={display}/>
+
+      <div className="grid grid-cols-4 gap-1 mt-4">
+        <ButtonCalc type={"number"} display={"1"} onNumberClick={onNumberClick}/>
+        <ButtonCalc type={"number"} display={"2"} onNumberClick={onNumberClick}/>
+        <ButtonCalc type={"number"} display={"3"} onNumberClick={onNumberClick}/>
+        <ButtonCalc type={"operation"} display={"+"} onNumberClick={onNumberClick}/>
+        <ButtonCalc type={"number"} display={"4"} onNumberClick={onNumberClick}/>
+        <ButtonCalc type={"number"} display={"5"} onNumberClick={onNumberClick}/>
+        <ButtonCalc type={"number"} display={"6"} onNumberClick={onNumberClick}/>
+        <ButtonCalc type={"operation"} display={"-"} onNumberClick={onNumberClick}/>
+        <ButtonCalc type={"number"} display={"7"} onNumberClick={onNumberClick}/>
+        <ButtonCalc type={"number"} display={"8"} onNumberClick={onNumberClick}/>
+        <ButtonCalc type={"number"} display={"9"} onNumberClick={onNumberClick}/>
+        <ButtonCalc type={"operation"} display={"x"} onNumberClick={onNumberClick}/>
+        <ButtonCalc type={"number"} display={"0"} onNumberClick={onNumberClick}/>
+        <ButtonCalc type={"equal"} display={"="} onNumberClick={onNumberClick} onEqualClick={onEqualClick}/>
+        <ButtonCalc type={"operation"} display={"/"} onNumberClick={onNumberClick}/>
+      </div>
+
     </div>
   );
 }
